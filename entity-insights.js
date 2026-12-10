@@ -29,7 +29,7 @@
 // See README.md for all options.
 
 export const NAME = "entity-insights";
-export const VERSION = "0.12.0";
+export const VERSION = "0.12.1";
 
 // The back button (Android app, browser) closes our dialog instead of
 // leaving the app. Opening a dialog pushes one history
@@ -647,6 +647,9 @@ export function parseRequest(x) {
     power: powerOf(x.power),
     // the device's settings to fold under "more settings" (rarely used: a fridge's sound, its night light)
     more: [].concat(x.more || []).filter((e) => typeof e === "string" && validEntityId(e)),
+    // names of a sensor's states ({move: "Motion", none: "Empty"}) - for an integration that gives none
+    stateNames: x.states && typeof x.states === "object" && !Array.isArray(x.states)
+      ? Object.fromEntries(Object.entries(x.states).filter(([, v]) => typeof v === "string")) : null,
   };
 }
 
@@ -1731,7 +1734,14 @@ export class EntityInsightsDialog extends HTMLElement {
     if (!hist && this._keepStats(r)) return;
     this._viewKey = key;
     const f = this._fmt();
-    const word = (v) => esc(String(v).charAt(0).toUpperCase() + String(v).slice(1).replace(/_/g, " "));
+    // a state's name: from the request (states), else Home Assistant's translation, else the raw value tidied
+    const word = (v) => {
+      if (cur.stateNames && typeof cur.stateNames[v] === "string") return esc(cur.stateNames[v]);
+      if (s && typeof this._hass.formatEntityState === "function") {
+        try { const t = this._hass.formatEntityState(s, v); if (t && t !== v) return esc(t); } catch (e) { /* older frontends */ }
+      }
+      return esc(String(v).charAt(0).toUpperCase() + String(v).slice(1).replace(/_/g, " "));
+    };
     let html = '<div class="box d-sensor"><div class="row"><span class="name">' + (s ? word(s.state) : esc(this.t("no_entity"))) +
       (s ? ' <span class="since">' + esc(this.t("since", { t: f.hhmm(new Date(s.last_changed)) })) + "</span>" : "") + "</span></div>";
     html += this._chipsHtml(r) + this._statsBody(hist, () => {

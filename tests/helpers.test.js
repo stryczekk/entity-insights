@@ -318,5 +318,8 @@ test("deviceExtras: the device of the entity or of its meter, not a relay board'
   assert.deepEqual(m.deviceExtras(hass, ["binary_sensor.door"], ["sensor.p"], ["switch.s"]),
     { name: "Plug", controls: [], more: ["switch.s"], readings: ["sensor.t"] });
   assert.deepEqual(m.parseRequest({ entity: "binary_sensor.door", more: ["switch.s", "bad id"] }).more, ["switch.s"]);
+  // names of a sensor's states
+  assert.deepEqual(m.parseRequest({ entity: "sensor.radar", states: { move: "Ruch", none: "Pusto", x: 1 } }).stateNames, { move: "Ruch", none: "Pusto" });
+  assert.equal(m.parseRequest({ entity: "sensor.radar" }).stateNames, null);
   assert.equal(m.shortName({ states: { "sensor.t": { attributes: { friendly_name: "Plug inside temperature" } } } }, "sensor.t", "Plug"), "Inside temperature");
 });

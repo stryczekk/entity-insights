@@ -109,6 +109,7 @@ hold_action:
 | `price` | the price of a kWh: a number, or a sensor that has it (e.g. `sensor.electricity_price`) |
 | `power` | the power sensor(s) measuring the entity (W or kW; several are added up) — when its meter is not on its own device |
 | `more` | the device's switches or set values to fold under *More settings* — the rarely used ones (a fridge's sound, its night light) |
+| `states` | names of a sensor's states, when its integration gives none: `{ move: Motion, none: Empty }` |
 
 ### Energy and cost
 
